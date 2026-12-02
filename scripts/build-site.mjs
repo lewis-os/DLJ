@@ -10,10 +10,19 @@ const esc = (s="") => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").r
 const series = Object.fromEntries(registry.series.map(x => [x.id, x]));
 const entryBySlug = Object.fromEntries(registry.entries.map(x => [x.slug, x]));
 const base = "/DLJ";
+const top10Slug = "2026-q4";
+const top10Path = `${base}/editions/${top10Slug}/`;
+const top10Files = ["index.html", "DLJ_Top_10.pdf", "ARTICLE.md", "SKILL.md", "cover.png"];
+const top10Teaser = `<section class="edition-banner" aria-label="DLJ Top 10"><div><p class="eyebrow">Quarterly special · September–December 2026</p><h2>What Makes a Good Idea Hold Up?</h2><p>Ten readings, with the original sources and a question to carry forward from each.</p><a href="${top10Path}">Explore the DLJ Top 10 →</a></div></section>`;
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, "articles"), { recursive: true });
 fs.mkdirSync(path.join(out, "editions"), { recursive: true });
+const top10Out = path.join(out, "editions", top10Slug);
+fs.mkdirSync(top10Out, { recursive: true });
+for (const file of top10Files) {
+  fs.copyFileSync(path.join(root, "issues", top10Slug, file), path.join(top10Out, file));
+}
 fs.cpSync(path.join(root, "assets"), path.join(out, "assets"), { recursive: true });
 
 const wordmark = `<span class="wordmark" aria-hidden="true"><span class="wordmark-name">Danika Lewis Journal</span><span class="wordmark-signature"><i>DLJ</i><b>Ideas worth carrying forward</b></span></span>`;
@@ -70,6 +79,7 @@ for (const ed of editions) {
 
 const current=editions[0], entries=current.entrySlugs.map(s=>entryBySlug[s]);
 const home=`<section class="home-hero"><figure class="hero-stage"><img src="${base}/assets/readme/dlj-home-hero-v2.webp" alt="An open journal at dawn, connecting human reflection with the systems shaping everyday life"><div class="hero-copy"><p class="eyebrow">Danika Lewis Journal · Edition ${current.number}</p><h1>Lessons preserved.<br><em>Questions carried forward.</em></h1><p class="hero-dek">${esc(site.description)}</p><div class="hero-actions"><a class="button primary" href="${base}/editions/${current.slug}/">Read the current edition</a><a class="hero-link" href="#current">Explore the week <span aria-hidden="true">↓</span></a></div></div><figcaption><span>Edition ${current.number} · 20–26 July 2026</span><span>Human insight · living systems</span></figcaption></figure></section>
+${top10Teaser}
 <section class="manifesto"><p>DLJ pauses over consequential public ideas, separates evidence from claim, and asks what innovation means for the people who must live with it.</p></section>
 <section id="current"><div class="edition-banner"><div><p class="eyebrow">${esc(current.label)} · Weekly edition ${current.number}</p><h2>${esc(current.title)}</h2><p>${esc(current.dek)}</p><a href="${base}/editions/${current.slug}/">Read the complete weekly reflection →</a></div><span class="edition-no">${current.number}</span></div>
 <div class="section-head"><div><p class="eyebrow">This week’s journal</p><h2>Ten ideas, one connected question</h2></div><p>Healthcare, autonomous systems, open AI, and a method for keeping human judgment visible.</p></div><div class="grid">${entries.slice(0,6).map((e,i)=>card(e,i===0)).join("")}</div><div class="center"><a class="button" href="${base}/editions/${current.slug}/">View all 10 reflections</a></div></section>
@@ -77,7 +87,7 @@ const home=`<section class="home-hero"><figure class="hero-stage"><img src="${ba
 <section class="method"><img src="${base}/assets/readme/dlj-signal-to-letter.webp" alt=""><div><p class="eyebrow">The Danika Method</p><h2>From signal to reflection</h2><p>Every entry preserves the public source, distinguishes fact from attributed claim, translates the stakes into plain language, and leaves a dated record for future readers.</p><a href="${base}/about/">Read the editorial method →</a></div></section>`;
 fs.writeFileSync(path.join(out,"index.html"),layout({title:"Human-centered reflections for a changing world",description:site.description,body:home}));
 
-const archive=`<section class="page-head"><p class="eyebrow">The archive</p><h1>Every reflection,<br>kept in context.</h1><p>Browse by editorial thread. New entries join the current weekly edition automatically.</p></section>${registry.series.map(s=>`<section id="${s.id}" class="archive-series"><div class="section-head"><div><p class="eyebrow">${registry.entries.filter(e=>e.series===s.id).length} entries</p><h2>${esc(s.title)}</h2></div><p>${esc(s.description)}</p></div><div class="grid">${registry.entries.filter(e=>e.series===s.id).map(e=>card(e)).join("")}</div></section>`).join("")}`;
+const archive=`<section class="page-head"><p class="eyebrow">The archive</p><h1>Every reflection,<br>kept in context.</h1><p>Browse by editorial thread. New entries join the current weekly edition automatically.</p></section>${top10Teaser}${registry.series.map(s=>`<section id="${s.id}" class="archive-series"><div class="section-head"><div><p class="eyebrow">${registry.entries.filter(e=>e.series===s.id).length} entries</p><h2>${esc(s.title)}</h2></div><p>${esc(s.description)}</p></div><div class="grid">${registry.entries.filter(e=>e.series===s.id).map(e=>card(e)).join("")}</div></section>`).join("")}`;
 fs.mkdirSync(path.join(out,"archive"),{recursive:true}); fs.writeFileSync(path.join(out,"archive","index.html"),layout({title:"Archive",description:"Browse the complete Danika Lewis Journal.",body:archive}));
 
 const about=`<section class="page-head"><p class="eyebrow">About DLJ</p><h1>A journal for the space<br>between innovation and life.</h1><p>DLJ is a public record of ideas Danika Lewis believes are worth understanding now—and revisiting later.</p></section>
